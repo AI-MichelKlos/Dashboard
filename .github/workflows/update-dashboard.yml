@@ -16,7 +16,8 @@ on:
       - "data/dashboard-data.json"
       - ".github/workflows/update-dashboard.yml"
   schedule:
-    - cron: "17 7-11 * * *"
+    - cron: "0 8 * * 1-5"
+      timezone: "Europe/Copenhagen"
 
 permissions:
   contents: write
@@ -46,7 +47,7 @@ jobs:
           today="$(TZ=Europe/Copenhagen date +'%F')"
           local_hour="$(TZ=Europe/Copenhagen date +'%H')"
           local_hour=$((10#$local_hour))
-          if [ "$local_hour" -lt 9 ]; then
+          if [ "$local_hour" -lt 8 ]; then
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           elif grep -Fxq "status: ok" status/last-run.txt 2>/dev/null && grep -Fxq "dato_dk: $today" status/last-run.txt 2>/dev/null; then
             echo "should_run=false" >> "$GITHUB_OUTPUT"
