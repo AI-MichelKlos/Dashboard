@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths: ["scripts/fetch_senior_dashboard.py", ".github/workflows/senior-dashboard.yml"]
   schedule:
-    - cron: "42 8 * * 1-5"
+    - cron: "0 8 * * 1-5"
+      timezone: "Europe/Copenhagen"
 permissions:
   contents: write
 concurrency:
