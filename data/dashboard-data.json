@@ -1,8 +1,8 @@
 {
   "meta": {
-    "updated": "8. december 2026",
+    "updated": "9. december 2026",
     "sourceFile": "Samlet overblik.xlsx",
-    "retrievedAt": "2026-12-08",
+    "retrievedAt": "2026-12-09",
     "sourceRegister": {
       "unemployment": {
         "source": "Jobindsats API v3",
@@ -87,7 +87,7 @@
         "seasonalAdjustment": "sæsonkorrigeret",
         "sourceUpdated": "2026-11-23T07:00:00Z",
         "latestPeriod": "2026M09",
-        "fetchedAt": "2026-12-08T20:13:05+01:00"
+        "fetchedAt": "2026-12-09T22:54:44+01:00"
       },
       "bankruptcies": {
         "source": "Danmarks Statistik",
@@ -103,7 +103,7 @@
         "seasonalAdjustment": "kun serie A1",
         "sourceUpdated": "2026-12-04T07:00:00Z",
         "latestPeriod": "2026M11",
-        "fetchedAt": "2026-12-08T20:13:05+01:00"
+        "fetchedAt": "2026-12-09T22:54:44+01:00"
       },
       "consumerConfidence": {
         "source": "Danmarks Statistik",
@@ -117,7 +117,7 @@
         "seasonalAdjustment": "ikke oplyst",
         "sourceUpdated": "2026-11-20T07:00:00Z",
         "latestPeriod": "2026M11",
-        "fetchedAt": "2026-12-08T20:13:05+01:00"
+        "fetchedAt": "2026-12-09T22:54:44+01:00"
       },
       "jobindsats": {
         "source": "Jobindsats",
@@ -155,7 +155,7 @@
         "seasonalAdjustment": "ikke relevant",
         "sourceUpdated": "2026-11-10T07:00:00Z",
         "latestPeriod": "2026M10",
-        "fetchedAt": "2026-12-08T20:13:21+01:00"
+        "fetchedAt": "2026-12-09T22:54:57+01:00"
       }
     },
     "updateStatus": {
@@ -172,14 +172,14 @@
         "Langtidsledige i alt",
         "Langtidsledige på A-dagpenge",
         "Langtidsledige på kontanthjælp",
-        "Varslede afskedigelser",
         "Opbrugt dagpengeret",
         "Ubesatte rekrutteringsforsøg"
       ],
       "failed": [
+        "Varslede afskedigelser: API-kaldet lykkedes, men seneste periode er 2026M10; forventet mindst 2026M11 efter den 7. hverdag.",
         "Arbejdsfordelinger: seneste periode 2026M10 er ufuldstændig; mangler over 13 uger. Seneste fulde total bevares."
       ],
-      "checkedAt": "2026-12-08T20:13:42+01:00"
+      "checkedAt": "2026-12-09T22:55:11+01:00"
     },
     "jobindsatsUpdateStatus": {
       "successful": [
@@ -190,11 +190,11 @@
         "Langtidsledige i alt",
         "Langtidsledige på A-dagpenge",
         "Langtidsledige på kontanthjælp",
-        "Varslede afskedigelser",
         "Opbrugt dagpengeret",
         "Ubesatte rekrutteringsforsøg"
       ],
       "failed": [
+        "Varslede afskedigelser: API-kaldet lykkedes, men seneste periode er 2026M10; forventet mindst 2026M11 efter den 7. hverdag.",
         "Arbejdsfordelinger: seneste periode 2026M10 er ufuldstændig; mangler over 13 uger. Seneste fulde total bevares."
       ]
     },
@@ -202,7 +202,7 @@
       "workSharing": {
         "state": "partial",
         "latestPeriod": "2026M08",
-        "checkedAt": "2026-12-08T20:13:42+01:00",
+        "checkedAt": "2026-12-09T22:55:11+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y25i06",
         "latestIncompletePeriod": "2026M10",
@@ -211,23 +211,23 @@
       "expiredBenefits": {
         "state": "ok",
         "latestPeriod": "2026M08",
-        "checkedAt": "2026-12-08T20:13:42+01:00",
+        "checkedAt": "2026-12-09T22:55:11+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y01ud01di"
       },
       "failedRecruitment": {
         "state": "ok",
         "latestPeriod": "2026M09",
-        "checkedAt": "2026-12-08T20:13:42+01:00",
+        "checkedAt": "2026-12-09T22:55:11+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y25i14",
         "definition": "Ubesatte rekrutteringsforsøg",
         "note": "Serien følger de aktuelle Jobindsats-kolonner for antal og andel ubesatte rekrutteringsforsøg."
       },
       "notices": {
-        "state": "ok",
+        "state": "stale",
         "latestPeriod": "2026M10",
-        "checkedAt": "2026-12-08T20:13:42+01:00",
+        "checkedAt": "2026-12-09T22:55:11+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y25i05"
       }
@@ -990,7 +990,8 @@
       "2026M07",
       "2026M08",
       "2026M09",
-      "2026M10"
+      "2026M10",
+      "2026M11"
     ],
     "values": [
       13986,
@@ -1105,7 +1106,7 @@
       22022,
       24490,
       24348,
-      24007,
+      24008,
       21068,
       25312,
       25450,
@@ -1115,8 +1116,9 @@
       27782,
       20889,
       25355,
-      27294,
-      28098
+      27296,
+      28098,
+      26554
     ]
   },
   "wages": {
