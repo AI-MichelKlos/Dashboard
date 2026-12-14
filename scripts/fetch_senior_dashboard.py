@@ -15,9 +15,14 @@ def get(path):
             with urllib.request.urlopen(req, timeout=150) as response:
                 return json.load(response)
         except urllib.error.HTTPError as exc:
-            if exc.code not in (403, 429, 500, 502, 503, 504) or attempt == 3:
+            if exc.code not in (403, 429, 500, 502, 503, 504):
                 raise RuntimeError('Jobindsats HTTP ' + str(exc.code) + ': ' + exc.read().decode()[:300]) from None
-            time.sleep(45 * (attempt + 1))
+            error = 'Jobindsats HTTP ' + str(exc.code) + ': ' + exc.read().decode()[:300]
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            error = 'Jobindsats-forbindelse: ' + str(exc)
+        if attempt == 3:
+            raise RuntimeError(error)
+        time.sleep(45 * (attempt + 1))
 
 def num(v):
     if v is None or str(v) in ('', '.', '..', '-'): return None
