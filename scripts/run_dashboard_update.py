@@ -78,6 +78,100 @@ def robust_jobindsats_get(path: str):
     ) from last_error
 
 
+PUBLIC_JOBINDSATS_METADATA_ROOT = "https://jobindsats.dk/Metadata"
+
+
+def public_jobindsats_json(path: str, payload: dict | None = None):
+    """Call the public Jobindsats metadata API with the same retry policy."""
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "Danske-A-kasser-dashboard/3.1",
+    }
+    if body is not None:
+        headers["Content-Type"] = "application/json; charset=utf-8"
+    request = urllib.request.Request(
+        f"{PUBLIC_JOBINDSATS_METADATA_ROOT}/{path.lstrip('/')}",
+        data=body,
+        headers=headers,
+    )
+    last_error: Exception | None = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+                return json.loads(response.read().decode("utf-8-sig"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            error = RuntimeError(
+                f"Jobindsats metadata-API returnerede HTTP {exc.code}: {detail[:300]}"
+            )
+            if exc.code not in {429, 500, 502, 503, 504}:
+                raise error from exc
+            last_error = error
+        except (TimeoutError, urllib.error.URLError, ConnectionError) as exc:
+            last_error = exc
+
+        if attempt < MAX_ATTEMPTS:
+            retry_pause(attempt, "Jobindsats metadata-kaldet", last_error)
+
+    raise RuntimeError(
+        f"Jobindsats metadata-kaldet fejlede efter {MAX_ATTEMPTS} forsøg: "
+        f"{path}: {last_error}"
+    ) from last_error
+
+
+def public_notices_records() -> list[dict]:
+    """Fetch national notice figures through Jobindsats' public cube endpoint."""
+    table = "y25i05"
+    measures = {
+        "Varslinger, antal personer": "mgrpy25i05_1",
+        "Varslinger, antal virksomheder": "mgrpy25i05_2",
+    }
+    metadata = public_jobindsats_json(
+        "DatabankElementPage?maalingId=y25i05"
+    )
+    periods = sorted(
+        {
+            str(item["period"]).strip()
+            for item in metadata["periodes"]
+            if str(item.get("periodType", "")).strip() == "M"
+        }
+    )[-MONTH_LIMIT:]
+    area = next(
+        item["hierarchyId"]
+        for item in metadata["maalingHierarchiesContainer"]
+        if item.get("dimensionId") == "_omrade"
+        and item.get("hierarchyId") in {"_nykom", "_hele_landet"}
+    )
+    response = public_jobindsats_json(
+        "getdata",
+        {
+            "cube": table,
+            "period": json.dumps({"period": periods}),
+            "area": json.dumps({area: ["Hele landet"]}),
+            "measure": json.dumps({"measure": list(measures.values())}),
+            "dimension": None,
+        },
+    )
+    columns = response["header"][0]
+    measure_columns = {
+        group["mgroup_id"]: group["measure"][0]["meas_memb_id"]
+        for group in response["header"][3]["mgroup"]
+    }
+    records = []
+    for row in response["data"]:
+        period = str(row[columns.index("periode")]).strip()
+        if period not in periods:
+            raise RuntimeError(f"Uventet periode fra Jobindsats: {period}")
+        record = {"Periode": period}
+        for label, measure_id in measures.items():
+            record[label] = row[columns.index(measure_columns[measure_id])]
+        records.append(record)
+    if not records:
+        raise RuntimeError("Jobindsats metadata-API returnerede ingen varslingstal")
+    return records
+
+
 def statbank_get(table: str, variables: dict[str, list[str]]):
     body = {
         "table": table,
@@ -656,6 +750,7 @@ def refresh_jobindsats(data):
                 {key: "Antal langtidsledige fuldtidspersoner"},
             )
 
+    notices_public_fallback_used = False
     records = fetch(
         "Varslede afskedigelser",
         f"data/y25i05?{common}&hierarchy._nykom=/&format=json",
@@ -670,46 +765,98 @@ def refresh_jobindsats(data):
             },
         )
 
-        # Varslinger offentliggoeres som udgangspunkt den 7. hverdag i
-        # maaneden med den foregaaende maaned som ny periode. Et vellykket
-        # HTTP-kald maa derfor ikke i sig selv taelle som en vellykket
-        # opdatering, hvis den forventede periode mangler.
-        now_local = datetime.now(ZoneInfo("Europe/Copenhagen"))
-        business_days = 0
-        seventh_business_day = None
-        for day in range(1, 16):
-            candidate = now_local.replace(day=day).date()
-            if candidate.weekday() < 5:
-                business_days += 1
-                if business_days == 7:
-                    seventh_business_day = candidate
-                    break
+    # Varslinger offentliggoeres som udgangspunkt den 7. hverdag i
+    # maaneden med den foregaaende maaned som ny periode. Et vellykket
+    # HTTP-kald maa derfor ikke i sig selv taelle som en vellykket
+    # opdatering, hvis den forventede periode mangler.
+    now_local = datetime.now(ZoneInfo("Europe/Copenhagen"))
+    business_days = 0
+    seventh_business_day = None
+    for day in range(1, 16):
+        candidate = now_local.replace(day=day).date()
+        if candidate.weekday() < 5:
+            business_days += 1
+            if business_days == 7:
+                seventh_business_day = candidate
+                break
 
-        if now_local.month == 1:
-            expected_year, expected_month = now_local.year - 1, 12
-        else:
-            expected_year, expected_month = now_local.year, now_local.month - 1
-        expected_period = f"{expected_year}M{expected_month:02d}"
-        latest_notice_period = max(
-            (str(record.get("Periode")) for record in records if record.get("Periode")),
-            default=None,
-        )
+    if now_local.month == 1:
+        expected_year, expected_month = now_local.year - 1, 12
+    else:
+        expected_year, expected_month = now_local.year, now_local.month - 1
+    expected_period = f"{expected_year}M{expected_month:02d}"
+    latest_notice_period = (
+        data["notices"].get("labels", [None])[-1]
+        if data["notices"].get("labels")
+        else None
+    )
 
-        if (
-            seventh_business_day is not None
-            and now_local.date() >= seventh_business_day
-            and latest_notice_period is not None
-            and latest_notice_period < expected_period
-        ):
-            if "Varslede afskedigelser" in successes:
-                successes.remove("Varslede afskedigelser")
-            message = (
-                "Varslede afskedigelser: API-kaldet lykkedes, men seneste "
-                f"periode er {latest_notice_period}; forventet mindst {expected_period} "
-                "efter den 7. hverdag."
+    fallback_needed = records is None or (
+        seventh_business_day is not None
+        and now_local.date() >= seventh_business_day
+        and latest_notice_period is not None
+        and latest_notice_period < expected_period
+    )
+    if fallback_needed:
+        try:
+            fallback_records = public_notices_records()
+            fallback_latest = max(
+                (
+                    str(record.get("Periode"))
+                    for record in fallback_records
+                    if record.get("Periode")
+                ),
+                default=None,
             )
+            if fallback_latest is not None and (
+                latest_notice_period is None
+                or fallback_latest >= latest_notice_period
+            ):
+                builder.merge_series(
+                    data["notices"],
+                    fallback_records,
+                    {
+                        "people": "Varslinger, antal personer",
+                        "companies": "Varslinger, antal virksomheder",
+                    },
+                )
+                latest_notice_period = fallback_latest
+                notices_public_fallback_used = True
+                failures[:] = [
+                    failure
+                    for failure in failures
+                    if not failure.startswith("Varslede afskedigelser:")
+                ]
+                if "Varslede afskedigelser" not in successes:
+                    successes.append("Varslede afskedigelser")
+                print(
+                    "Varslede afskedigelser blev opdateret via "
+                    "Jobindsats' offentlige metadata-API.",
+                    flush=True,
+                )
+        except Exception as exc:
+            print(
+                "ADVARSEL: Fallback for varslede afskedigelser fejlede: "
+                f"{exc}",
+                flush=True,
+            )
+
+    if (
+        seventh_business_day is not None
+        and now_local.date() >= seventh_business_day
+        and latest_notice_period is not None
+        and latest_notice_period < expected_period
+    ):
+        if "Varslede afskedigelser" in successes:
+            successes.remove("Varslede afskedigelser")
+        message = (
+            "Varslede afskedigelser: API-kaldet lykkedes, men seneste "
+            f"periode er {latest_notice_period}; forventet mindst {expected_period} "
+            "efter den 7. hverdag."
+        )
+        if message not in failures:
             failures.append(message)
-            print(f"ADVARSEL: {message}", flush=True)
+        print(f"ADVARSEL: {message}", flush=True)
 
     work_sharing_partial = False
     work_sharing_missing = []
@@ -859,7 +1006,11 @@ def refresh_jobindsats(data):
             "state": state,
             "latestPeriod": latest_period,
             "checkedAt": now,
-            "source": "Jobindsats API v3",
+            "source": (
+                "Jobindsats metadata-API"
+                if key == "notices" and notices_public_fallback_used
+                else "Jobindsats API v3"
+            ),
             "dataset": dataset,
         }
         if key == "workSharing" and work_sharing_partial:
