@@ -106,6 +106,62 @@ def survey():
     print('Rekruttering',latest,series[latest],top[:3])
     return dict(latestPeriod=latest,series=series,skills=skills,top=top)
 
+
+# These are the occupations for which STAR samples at regional level (2026).
+# Keep rows even when STAR withholds one or more cells. Never derive them by subtraction.
+REGIONAL_ROLES = (
+    'Fuldmægtig', 'Læge', 'Psykolog', 'Elektriker', 'Kok', 'Køkkenmedhjælper',
+    'Produktionsmedarbejder', 'Bogholderi- og regnskabsassistent', 'Kontormedarbejder',
+    'Afdelingsleder', 'Projektleder', 'Pædagog', 'Pædagogmedhjælper', 'Socialpædagog',
+    'Socialrådgiver', 'Rengøringsassistent', 'Butiksassistent', 'Kundeservicemedarbejder',
+    'Handicaphjælper', 'Social- og sundhedsassistent', 'Social- og sundhedshjælper',
+    'Sygeplejerske', 'Lager- og logistikmedarbejder', 'Folkeskolelærer'
+)
+def regional():
+    table='y25i14'
+    _, periods=metadata(table)
+    latest=periods[-1]
+    regions=['Hele landet','Hovedstaden','Sjælland','Syddanmark','Midtjylland','Nordjylland']
+    query='hierarchy._region=*&hierarchy._escostar_rs=level:esco'
+    rows=fetch(table,query,latest)
+    rc=col(rows[0],'stillingsbetegnelse')
+    ac=col(rows[0],'område','region')
+    cells={}
+    for row in rows:
+        region=row[ac].removeprefix('Region ').strip()
+        if region not in regions: continue
+        role=name(row[rc])
+        raw=val(row['Andel ubesatte rekrutteringsforsøg'])
+        if raw is None: continue
+        assert row['Periode']==latest and 0<=raw<=1
+        counts=cells.setdefault(role,[None]*len(regions))
+        idx=regions.index(region)
+        assert counts[idx] is None,(role,region)
+        counts[idx]=round(raw*100,2)
+    if not any(row[0]!=None for row in cells.values()):
+        raise ValueError('Landstal mangler for regionale stillinger')
+    available=[k for k,v in cells.items() if any(x is not None for x in v[1:])]
+    print('regional available',len(available),sorted(available)[:35])
+    # Some vintages use a longer title for generalists and the previous office title.
+    picks=[]
+    for title in REGIONAL_ROLES:
+        options=[title]
+        if title=='Fuldmægtig':
+            options.extend(k for k in available if k.startswith('Fuldmægtig,'))
+        if title=='Kontormedarbejder':
+            options.append('Kontormedhjælper')
+        picks.append(next((k for k in options if k in available),next((k for k in options if k in cells),title)))
+    if len(available)==24 and set(available)!=set(picks):
+        print('regional names from API',available)
+        picks=sorted(available)
+    data=[{'name':k,'rates':cells.get(k,[None]*6)} for k in picks]
+    assert len(set(picks))==24
+    coverage=[sum(r['rates'][i] is not None for r in data) for i in range(6)]
+    print('regional coverage',coverage)
+    assert coverage[0]>=20 and min(coverage[1:])>=5,coverage
+    return dict(latestPeriod=latest,regions=regions,rows=data,measure='Andel ubesatte rekrutteringsforsøg',
+                unit='pct.',dataset=table,filters=query,checkedAt=NOW)
+
 def overview():
     _,p=metadata('y25i07')
     rows=fetch('y25i07','hierarchy._reko=*','latest:36')
@@ -167,7 +223,7 @@ def main():
     if os.getenv('GITHUB_EVENT_NAME')=='schedule' and old.get('checkedAt','')[:10]==NOW[:10] and old['updateStatus']['state']=='ok':
         return
     statuses={}
-    for label,table,fn in [('survey','y25i14',survey),('overview','y25i07',overview),('employment','RAS501',employment),('goals','y25i13_esco',goals),('occupations','y25i07',occupations)]:
+    for label,table,fn in [('survey','y25i14',survey),('regional','y25i14',regional),('overview','y25i07',overview),('employment','RAS501',employment),('goals','y25i13_esco',goals),('occupations','y25i07',occupations)]:
         previous=read(label+'.json')
         info=statuses[label]=dict(dataset=table,checkedAt=NOW,source='Danmarks Statistik' if table=='RAS501' else 'Jobindsats.dk')
         try:
