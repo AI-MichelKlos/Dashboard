@@ -162,6 +162,48 @@ def regional():
     return dict(latestPeriod=latest,regions=regions,rows=data,measure='Andel ubesatte rekrutteringsforsøg',
                 unit='pct.',dataset=table,filters=query,checkedAt=NOW)
 
+def region_totals():
+    """Fetch all occupations together. Never sum the published occupation rows."""
+    table='y25i14'
+    latest=metadata(table)[1][-1]
+    query='hierarchy._region=*'
+    rows=fetch(table,query,latest)
+    area=col(rows[0],'område','region')
+    columns={
+        'ads':'Jobopslag',
+        'hires':'Rekrutteringer',
+        'openRate':'Andel ubesatte rekrutteringsforsøg',
+        'open':'Antal ubesatte rekrutteringsforsøg',
+        'otherRate':'Andel rekrutteringsforsøg besat med manglende kvalifikationer',
+        'other':'Antal rekrutteringsforsøg besat med manglende kvalifikationer',
+        'total':'Rekrutteringsforsøg'
+    }
+    regions=['Hele landet','Hovedstaden','Sjælland','Syddanmark','Midtjylland','Nordjylland','Uoplyst område']
+    areas={}
+    print('Regionstal',latest,list(rows[0]),[r[area] for r in rows])
+    for row in rows:
+        key=row[area].strip().removeprefix('Region ')
+        if key.lower().startswith('uoplyst'): key='Uoplyst område'
+        if key not in regions or key in areas or row['Periode']!=latest:
+            raise ValueError(('Uventet område eller periode',key,row['Periode']))
+        values={}
+        for field,label in columns.items():
+            n=val(row[label])
+            if n is not None:
+                if field.endswith('Rate'):
+                    assert 0<=n<=1,(key,field,n)
+                    n=round(n*100,2)
+                else:
+                    assert isinstance(n,int) and n>=0,(key,field,n)
+            values[field]=n
+        areas[key]=values
+    for key in regions[:-1]:
+        assert key in areas and areas[key]['total'] and all(n is not None for n in areas[key].values()),key
+        v=areas[key]
+        for field in ('open','other'):
+            assert abs(v[field]/v['total']-v[field+'Rate']/100)<0.006,(key,field,v)
+    return dict(latestPeriod=latest,dataset=table,filters=query,checkedAt=NOW,areas=areas)
+
 def overview():
     _,p=metadata('y25i07')
     rows=fetch('y25i07','hierarchy._reko=*','latest:36')
@@ -206,7 +248,7 @@ def update_plan(old):
         or old.get('updateStatus',{}).get('state')!='ok'):
         return None
     changed=set()
-    for table, keys in [('y25i14',('survey','regional')),('y25i07',('overview','occupations'))]:
+    for table, keys in [('y25i14',('survey','regional','regionTotals')),('y25i07',('overview','occupations'))]:
         try:
             latest=metadata(table)[1][-1]
         except Exception:
@@ -225,7 +267,7 @@ def main():
         print('Ingen nye perioder siden dagens opdatering.')
         return
     statuses={}
-    for label,table,fn in [('survey','y25i14',survey),('regional','y25i14',regional),('overview','y25i07',overview),('employment','RAS501',employment),('occupations','y25i07',occupations)]:
+    for label,table,fn in [('survey','y25i14',survey),('regional','y25i14',regional),('regionTotals','y25i14',region_totals),('overview','y25i07',overview),('employment','RAS501',employment),('occupations','y25i07',occupations)]:
         if plan is not None and label not in plan:
             statuses[label]=old['sourceStatus'][label]
             continue
@@ -242,7 +284,7 @@ def main():
         except Exception as exc:
             print('::error::',label,repr(exc)[:450])
             info.update(state='stale' if previous else 'failed',latestPeriod=previous.get('latestPeriod'))
-    for key1,key2 in [('survey','regional'),('overview','occupations')]:
+    for key1,key2 in [('survey','regional'),('survey','regionTotals'),('overview','occupations')]:
         a,b=statuses[key1],statuses[key2]
         if a.get('latestPeriod')!=b.get('latestPeriod') and a['state']==b['state']=='ok':
             print('::error::Forskellige perioder for',key1,key2)
