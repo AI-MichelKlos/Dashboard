@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2B211B">
-  <meta name="description" content="Samlet adgang til dashboards og analyser.">
+  <meta name="description" content="Samlet adgang til dashboards om arbejdsmarkedet, a-kasser, kommuner og virksomheder.">
   <title>Analyse og dashboards</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
     .appbar-inner{max-width:1440px;margin:0 auto;min-height:68px;padding:10px 18px;display:flex;align-items:center;gap:14px}
     .brand{border:0;background:transparent;color:#fff;padding:0;text-align:left;cursor:pointer;display:flex;align-items:center;gap:11px;min-width:0}
     .mark{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;font-weight:850;color:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-    .brand-text{min-width:0}.brand-title{font-weight:780;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-sub{font-size:.72rem;color:#e2d2bf;margin-top:2px}
+    .brand-text{min-width:0}.brand-title{display:block;font-weight:780;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-sub{display:block;font-size:.72rem;color:#e2d2bf;margin-top:2px}
     .app-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
     .top-btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;padding:8px 11px;font-weight:700;font-size:.82rem;cursor:pointer;text-decoration:none}
     .top-btn:hover,.top-btn:focus{background:rgba(255,255,255,.16);outline:none}
@@ -39,9 +39,10 @@
     .badge{background:#eef4ef;color:var(--green-dark);border-radius:999px;padding:5px 8px;font-size:.7rem;letter-spacing:0;text-transform:none}
     .card h2{font-size:1.25rem;margin:12px 0 7px;color:var(--ink);letter-spacing:-.015em}
     .card p{margin:0;color:var(--muted);line-height:1.48;font-size:.91rem;max-width:66ch}
-    .card-actions{display:flex;gap:9px;align-items:center;margin-top:auto;padding-top:18px}
+    .card-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:auto;padding-top:18px}
     .primary{border:0;background:var(--green-dark);color:#fff;padding:9px 13px;border-radius:9px;font-weight:750;cursor:pointer}
-    .primary:hover,.primary:focus{filter:brightness(.96);outline:none}
+    .primary:hover{filter:brightness(.96)}
+    .primary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
     .secondary{font-size:.8rem;font-weight:700;color:var(--green-dark);text-decoration:none;padding:8px 2px}
     .secondary:hover{text-decoration:underline}
     .foot{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--grid);color:var(--muted);font-size:.78rem;display:flex;gap:8px 16px;flex-wrap:wrap;justify-content:space-between}
@@ -78,45 +79,80 @@
   <main id="home" class="shell">
     <section class="hero">
       <div class="eyebrow">Analyse og nøgletal</div>
-      <h1>Ét sted til alle dashboards</h1>
-      <p class="lead">Samlet indgang til dashboards om a-kasser, arbejdsmarked, virksomheder og udenlandsk arbejdskraft. De eksisterende dashboards og deres automatiske dataopdateringer fortsætter uændret.</p>
+      <h1>Dashboards om arbejdsmarkedet</h1>
+      <p class="lead">Følg udviklingen i job og ledighed, og sammenlign tal på tværs af a-kasser, kommuner og brancher.</p>
       <div id="offlineNote" class="offline-note">Du er offline. Appens forside virker fortsat, men dashboards kræver internetforbindelse for at hente de seneste data.</div>
     </section>
 
     <section class="grid" aria-label="Dashboards">
       <article class="card" style="--accent:#9A5B34">
-        <div class="card-kicker"><span>A-kasser</span><span class="badge">Nyt</span></div>
-        <h2>A-kasseindsigt</h2>
-        <p>Centrale nøgletal for den valgte a-kasse med mulighed for at sammenligne udviklingen med I alt og andre a-kasser.</p>
-        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="akasse" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/A-kasseindsigt-dashboard/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
-      </article>
-
-      <article class="card" style="--accent:#8C7FCF">
-        <div class="card-kicker"><span>JUR</span></div>
-        <h2>JUR – Arbejdsmarkedsoverblik</h2>
-        <p>Internt orienteret overblik med a-kassetal og bredere arbejdsmarkedsindikatorer som varslinger, konkurser, rekruttering og sanktioner.</p>
-        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="jur" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/Dashboard-dak-jur/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+        <div class="card-kicker"><span>Aktuelle tal</span></div>
+        <h2>Arbejdsmarkedet lige nu</h2>
+        <p>Se de seneste tal for job og ledighed. Sammenlign kommuner, og følg udviklingen over tid.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="ligenu" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/arbejdsmarkedet-lige-nu/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
       </article>
 
       <article class="card" style="--accent:#146298">
-        <div class="card-kicker"><span>Arbejdsmarked</span></div>
-        <h2>Analytisk overblik – Arbejdsmarkedet</h2>
-        <p>Bredt overblik over ledighed, beskæftigelse, økonomi og international udvikling med løbende automatisk opdatering.</p>
+        <div class="card-kicker"><span>Samlet overblik</span></div>
+        <h2>Arbejdsmarkedet i overblik</h2>
+        <p>Følg ledighed, beskæftigelse og økonomi i Danmark, og sammenlign udviklingen på tværs af lande.</p>
         <div class="card-actions"><button class="primary open-dashboard" data-dashboard="arbejdsmarked" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/Dashboard/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+      </article>
+
+      <article class="card" style="--accent:#9A5B34">
+        <div class="card-kicker"><span>A-kasser</span></div>
+        <h2>A-kasseindsigt</h2>
+        <p>Se medlemstal, ledighed og dagpengeforløb for en a-kasse. Sammenlign med andre a-kasser og hele landet.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="akasse" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/A-kasseindsigt-dashboard/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+      </article>
+
+      <article class="card" style="--accent:#9A5B34">
+        <div class="card-kicker"><span>Resultatmålinger for a-kasser</span></div>
+        <h2>Fra nyledighed til job eller uddannelse</h2>
+        <p>Hvor stor en andel af de nyledige er i job eller uddannelse efter 3 og 6 måneder? Sammenlign a-kasser og år.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="resultatmaal" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/resultatmaal-akasser/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+      </article>
+
+      <article class="card" style="--accent:#146298">
+        <div class="card-kicker"><span>Kommuner</span></div>
+        <h2>Kommunal beskæftigelsesindsats</h2>
+        <p>Sammenlign ledighed, kontanthjælp og aktivering i en kommune med tallene for hele landet.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="kommuner" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/kommunal-beskaeftigelsesindsats/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+      </article>
+
+      <article class="card" style="--accent:#146298">
+        <div class="card-kicker"><span>Jobopslag og rekruttering</span></div>
+        <h2>Hvor er jobbene?</h2>
+        <p>Følg antallet af nye jobopslag, og se, hvilke stillinger virksomhederne har sværest ved at besætte.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="jobs" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/arbejdsmarked/jobs.html" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+      </article>
+
+      <article class="card" style="--accent:#8C9C41">
+        <div class="card-kicker"><span>Seniorer</span></div>
+        <h2>Seniorer på arbejdsmarkedet</h2>
+        <p>Se, hvor mange seniorer der arbejder, og hvor meget de arbejder. Sammenlign tallene på tværs af kommuner.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="seniorer" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/arbejdsstyrke/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
       </article>
 
       <article class="card" style="--accent:#8C9C41">
         <div class="card-kicker"><span>Arbejdskraft</span></div>
         <h2>Udenlandske lønmodtagere i Danmark</h2>
-        <p>Udvikling, andel af beskæftigelsen samt fordeling på statsborgerskab og branche for udenlandske lønmodtagere.</p>
+        <p>Følg udenlandske lønmodtageres andel af beskæftigelsen, og se fordelingen på statsborgerskab og branche.</p>
         <div class="card-actions"><button class="primary open-dashboard" data-dashboard="udenlandske" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/udenlandskeloenmodtagere/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
       </article>
 
+      <article class="card" style="--accent:#8C7FCF">
+        <div class="card-kicker"><span>JUR</span></div>
+        <h2>JUR · Arbejdsmarkedsoverblik</h2>
+        <p>Find nøgletal om ledighed, varslede afskedigelser, konkurser, rekruttering og sanktioner.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="jur" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/Dashboard-dak-jur/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+      </article>
+
       <article class="card" style="--accent:#2B211B">
-        <div class="card-kicker"><span>Virksomheder</span></div>
+        <div class="card-kicker"><span>Virksomheder</span><span class="badge">Arkiv</span></div>
         <h2>Ansatte i Danmarks største virksomheder</h2>
-        <p>Interaktivt overblik over udviklingen i antal ansatte i store danske virksomheder baseret på CVR-data.</p>
-        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="virksomheder" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/ansatteidanskevirksomheder/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+        <p>Se udviklingen i antallet af ansatte i store danske virksomheder ifølge CVR. Tallene opdateres ikke længere.</p>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="virksomheder" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/ansatteidanskevirksomheder/arkiv/" target="_blank" rel="noopener">Åbn separat ↗</a></div>
       </article>
     </section>
 
@@ -137,18 +173,22 @@
   </section>
 
   <script>
-    const dashboards={
-      akasse:{title:'A-kasseindsigt',url:'https://ai-michelklos.github.io/A-kasseindsigt-dashboard/'},
-      jur:{title:'JUR – Arbejdsmarkedsoverblik',url:'https://ai-michelklos.github.io/Dashboard-dak-jur/'},
-      arbejdsmarked:{title:'Analytisk overblik – Arbejdsmarkedet',url:'https://ai-michelklos.github.io/Dashboard/'},
-      udenlandske:{title:'Udenlandske lønmodtagere i Danmark',url:'https://ai-michelklos.github.io/udenlandskeloenmodtagere/'},
-      virksomheder:{title:'Ansatte i Danmarks største virksomheder',url:'https://ai-michelklos.github.io/ansatteidanskevirksomheder/'}
-    };
+    const dashboards=new Map();
+    document.querySelectorAll('.card').forEach(card=>{
+      const button=card.querySelector('.open-dashboard');
+      const link=card.querySelector('.secondary');
+      const title=card.querySelector('h2').textContent;
+      const key=button.dataset.dashboard;
+      dashboards.set(key,{title,url:link.href});
+      button.setAttribute('aria-label','Åbn dashboard · '+title);
+      link.setAttribute('aria-label','Åbn separat · '+title);
+      button.addEventListener('click',()=>{location.hash=key});
+    });
     const home=document.getElementById('home'),viewer=document.getElementById('viewer'),frame=document.getElementById('dashboardFrame'),loading=document.getElementById('frameLoading'),viewerTitle=document.getElementById('viewerTitle'),externalLink=document.getElementById('externalLink');
 
     function renderRoute(){
       const key=location.hash.replace('#','');
-      const item=dashboards[key];
+      const item=dashboards.get(key);
       if(!item){
         viewer.style.display='none';home.style.display='block';
         frame.removeAttribute('src');document.title='Analyse og dashboards';
@@ -160,7 +200,6 @@
       document.title=item.title+' · DAK Analyse';
     }
     function goHome(){history.pushState(null,'',location.pathname+location.search);renderRoute()}
-    document.querySelectorAll('.open-dashboard').forEach(btn=>btn.addEventListener('click',()=>{location.hash=btn.dataset.dashboard}));
     document.getElementById('backBtn').addEventListener('click',goHome);
     document.getElementById('homeBrand').addEventListener('click',goHome);
     window.addEventListener('hashchange',renderRoute);
