@@ -1,8 +1,8 @@
 {
   "meta": {
-    "updated": "9. december 2026",
+    "updated": "17. december 2026",
     "sourceFile": "Samlet overblik.xlsx",
-    "retrievedAt": "2026-12-09",
+    "retrievedAt": "2026-12-17",
     "sourceRegister": {
       "unemployment": {
         "source": "Jobindsats API v3",
@@ -87,7 +87,7 @@
         "seasonalAdjustment": "sæsonkorrigeret",
         "sourceUpdated": "2026-11-23T07:00:00Z",
         "latestPeriod": "2026M09",
-        "fetchedAt": "2026-12-09T22:54:44+01:00"
+        "fetchedAt": "2026-12-17T14:31:04+01:00"
       },
       "bankruptcies": {
         "source": "Danmarks Statistik",
@@ -103,7 +103,7 @@
         "seasonalAdjustment": "kun serie A1",
         "sourceUpdated": "2026-12-04T07:00:00Z",
         "latestPeriod": "2026M11",
-        "fetchedAt": "2026-12-09T22:54:44+01:00"
+        "fetchedAt": "2026-12-17T14:31:04+01:00"
       },
       "consumerConfidence": {
         "source": "Danmarks Statistik",
@@ -117,7 +117,7 @@
         "seasonalAdjustment": "ikke oplyst",
         "sourceUpdated": "2026-11-20T07:00:00Z",
         "latestPeriod": "2026M11",
-        "fetchedAt": "2026-12-09T22:54:44+01:00"
+        "fetchedAt": "2026-12-17T14:31:04+01:00"
       },
       "jobindsats": {
         "source": "Jobindsats",
@@ -153,9 +153,9 @@
         },
         "unit": "pct. år til år",
         "seasonalAdjustment": "ikke relevant",
-        "sourceUpdated": "2026-11-10T07:00:00Z",
-        "latestPeriod": "2026M10",
-        "fetchedAt": "2026-12-09T22:54:57+01:00"
+        "sourceUpdated": "2026-12-10T07:00:00Z",
+        "latestPeriod": "2026M11",
+        "fetchedAt": "2026-12-17T14:31:21+01:00"
       }
     },
     "updateStatus": {
@@ -172,14 +172,14 @@
         "Langtidsledige i alt",
         "Langtidsledige på A-dagpenge",
         "Langtidsledige på kontanthjælp",
+        "Varslede afskedigelser",
         "Opbrugt dagpengeret",
         "Ubesatte rekrutteringsforsøg"
       ],
       "failed": [
-        "Varslede afskedigelser: API-kaldet lykkedes, men seneste periode er 2026M10; forventet mindst 2026M11 efter den 7. hverdag.",
-        "Arbejdsfordelinger: seneste periode 2026M10 er ufuldstændig; mangler over 13 uger. Seneste fulde total bevares."
+        "Arbejdsfordelinger: seneste periode 2026M11 er ufuldstændig; mangler over 13 uger. Seneste fulde total bevares."
       ],
-      "checkedAt": "2026-12-09T22:55:11+01:00"
+      "checkedAt": "2026-12-17T14:31:38+01:00"
     },
     "jobindsatsUpdateStatus": {
       "successful": [
@@ -190,44 +190,44 @@
         "Langtidsledige i alt",
         "Langtidsledige på A-dagpenge",
         "Langtidsledige på kontanthjælp",
+        "Varslede afskedigelser",
         "Opbrugt dagpengeret",
         "Ubesatte rekrutteringsforsøg"
       ],
       "failed": [
-        "Varslede afskedigelser: API-kaldet lykkedes, men seneste periode er 2026M10; forventet mindst 2026M11 efter den 7. hverdag.",
-        "Arbejdsfordelinger: seneste periode 2026M10 er ufuldstændig; mangler over 13 uger. Seneste fulde total bevares."
+        "Arbejdsfordelinger: seneste periode 2026M11 er ufuldstændig; mangler over 13 uger. Seneste fulde total bevares."
       ]
     },
     "sourceStatus": {
       "workSharing": {
         "state": "partial",
         "latestPeriod": "2026M08",
-        "checkedAt": "2026-12-09T22:55:11+01:00",
+        "checkedAt": "2026-12-17T14:31:38+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y25i06",
-        "latestIncompletePeriod": "2026M10",
+        "latestIncompletePeriod": "2026M11",
         "note": "Seneste periode er ufuldstændig og mangler over 13 uger. Seneste fulde total er bevaret."
       },
       "expiredBenefits": {
         "state": "ok",
-        "latestPeriod": "2026M08",
-        "checkedAt": "2026-12-09T22:55:11+01:00",
+        "latestPeriod": "2026M09",
+        "checkedAt": "2026-12-17T14:31:38+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y01ud01di"
       },
       "failedRecruitment": {
         "state": "ok",
-        "latestPeriod": "2026M09",
-        "checkedAt": "2026-12-09T22:55:11+01:00",
+        "latestPeriod": "2026M12",
+        "checkedAt": "2026-12-17T14:31:38+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y25i14",
         "definition": "Ubesatte rekrutteringsforsøg",
         "note": "Serien følger de aktuelle Jobindsats-kolonner for antal og andel ubesatte rekrutteringsforsøg."
       },
       "notices": {
-        "state": "stale",
-        "latestPeriod": "2026M10",
-        "checkedAt": "2026-12-09T22:55:11+01:00",
+        "state": "ok",
+        "latestPeriod": "2026M11",
+        "checkedAt": "2026-12-17T14:31:38+01:00",
         "source": "Jobindsats API v3",
         "dataset": "y25i05"
       }
@@ -358,7 +358,8 @@
       "2026M07",
       "2026M08",
       "2026M09",
-      "2026M10"
+      "2026M10",
+      "2026M11"
     ],
     "total": [
       111735,
@@ -462,29 +463,30 @@
       87675,
       87842,
       88008,
-      87861,
-      86980,
-      87070,
-      87218,
+      87858,
+      86916,
+      87078,
+      87221,
       86815,
-      86814,
-      87350,
-      87544,
-      87851,
-      88012,
-      88221,
-      88938,
-      89463,
-      90202,
-      93716,
-      91926,
-      92494,
-      93161,
-      93466,
-      93622,
-      93989,
-      94168,
-      94469
+      86812,
+      87336,
+      87503,
+      87773,
+      87963,
+      88259,
+      89044,
+      89540,
+      90128,
+      93770,
+      91969,
+      92517,
+      93163,
+      93445,
+      93536,
+      93856,
+      94082,
+      93942,
+      93756
     ],
     "rate": [
       4.1,
@@ -589,6 +591,11 @@
       2.9,
       2.9,
       2.9,
+      2.8,
+      2.8,
+      2.9,
+      2.8,
+      2.8,
       2.9,
       2.9,
       2.9,
@@ -597,12 +604,8 @@
       2.9,
       2.9,
       2.9,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
-      3,
       3.1,
+      3,
       3,
       3,
       3.1,
@@ -714,29 +717,30 @@
       75275,
       75450,
       75590,
-      75437,
-      74651,
-      74680,
-      74765,
-      74463,
-      74595,
-      74950,
-      75046,
-      75088,
-      75192,
-      75157,
-      75133,
-      75066,
-      75517,
-      78845,
-      76925,
-      77237,
-      77689,
-      78160,
-      78543,
-      78890,
-      79198,
-      79448
+      75417,
+      74576,
+      74675,
+      74769,
+      74475,
+      74604,
+      74952,
+      75019,
+      75016,
+      75159,
+      75173,
+      75214,
+      75111,
+      75417,
+      78874,
+      76961,
+      77276,
+      77712,
+      78170,
+      78486,
+      78763,
+      79128,
+      79024,
+      78973
     ],
     "assistance": [
       31899,
@@ -840,29 +844,30 @@
       12401,
       12392,
       12418,
-      12425,
-      12329,
-      12391,
-      12453,
-      12352,
-      12219,
-      12400,
-      12498,
-      12762,
-      12820,
-      13065,
-      13805,
-      14397,
-      14685,
-      14871,
-      15001,
-      15258,
-      15472,
-      15306,
-      15079,
-      15099,
-      14970,
-      15021
+      12441,
+      12340,
+      12402,
+      12452,
+      12339,
+      12207,
+      12384,
+      12484,
+      12757,
+      12804,
+      13086,
+      13830,
+      14429,
+      14711,
+      14897,
+      15007,
+      15241,
+      15451,
+      15275,
+      15050,
+      15094,
+      14955,
+      14918,
+      14783
     ]
   },
   "vacancies": {
@@ -1676,7 +1681,8 @@
       "2026M07",
       "2026M08",
       "2026M09",
-      "2026M10"
+      "2026M10",
+      "2026M11"
     ],
     "people": [
       216,
@@ -1797,12 +1803,13 @@
       673,
       1873,
       406,
-      979,
+      1004,
       309,
       null,
       1534,
-      1126,
-      1186
+      1067,
+      1087,
+      1283
     ],
     "companies": [
       7,
@@ -1928,7 +1935,8 @@
       null,
       32,
       87,
-      30
+      40,
+      32
     ]
   },
   "bankruptcies": {
@@ -3619,7 +3627,8 @@
       "2026M07",
       "2026M08",
       "2026M09",
-      "2026M10"
+      "2026M10",
+      "2026M11"
     ],
     "total": [
       null,
@@ -3932,7 +3941,8 @@
       1.7,
       2,
       2.2,
-      2.2
+      2.2,
+      2.3
     ],
     "core": [
       null,
@@ -4245,7 +4255,8 @@
       2.3,
       2.2,
       1.9,
-      1.7
+      1.7,
+      1.4
     ]
   },
   "confidence": {
@@ -8040,7 +8051,8 @@
       "2026M07",
       "2026M08",
       "2026M09",
-      "2026M10"
+      "2026M10",
+      "2026M11"
     ],
     "under13Weeks": [
       460,
@@ -8268,7 +8280,8 @@
       123,
       113,
       132,
-      144
+      147,
+      174
     ],
     "over13Weeks": [
       48,
@@ -8495,6 +8508,7 @@
       25,
       8,
       8,
+      null,
       null,
       null
     ],
@@ -8724,6 +8738,7 @@
       131,
       121,
       null,
+      null,
       null
     ]
   },
@@ -8784,7 +8799,8 @@
       "2026M05",
       "2026M06",
       "2026M07",
-      "2026M08"
+      "2026M08",
+      "2026M09"
     ],
     "total": [
       168,
@@ -8820,7 +8836,7 @@
       580,
       495,
       432,
-      370,
+      371,
       366,
       402,
       484,
@@ -8830,19 +8846,20 @@
       413,
       601,
       526,
-      531,
+      530,
       449,
-      393,
-      408,
+      394,
+      407,
       354,
       535,
-      561,
-      414,
+      562,
+      413,
       447,
-      453,
-      606,
-      681,
-      639
+      452,
+      603,
+      680,
+      633,
+      505
     ],
     "oneYearGraduate": [
       null,
@@ -8890,7 +8907,7 @@
       205,
       179,
       120,
-      98,
+      99,
       91,
       69,
       171,
@@ -8900,7 +8917,8 @@
       116,
       272,
       319,
-      237
+      235,
+      150
     ],
     "otherGraduates": [
       41,
@@ -8956,9 +8974,10 @@
       28,
       34,
       21,
-      24,
+      23,
       31,
-      30
+      29,
+      19
     ],
     "otherUnemployed": [
       127,
@@ -8994,7 +9013,7 @@
       257,
       248,
       226,
-      226,
+      227,
       243,
       272,
       291,
@@ -9004,19 +9023,20 @@
       280,
       300,
       278,
-      297,
+      296,
       290,
       246,
-      274,
+      273,
       248,
       303,
-      347,
-      270,
+      348,
+      269,
       290,
-      316,
-      310,
-      331,
-      372
+      315,
+      308,
+      330,
+      369,
+      336
     ]
   },
   "failedRecruitment": {
@@ -9051,69 +9071,70 @@
       "2025M12",
       "2026M03",
       "2026M06",
-      "2026M09"
+      "2026M09",
+      "2026M12"
     ],
-    "topPeriod": "2026M09",
+    "topPeriod": "2026M12",
     "topOccupations": [
       {
         "name": "Social- og sundhedshjælper",
-        "value": 3123
+        "value": 4217
       },
       {
         "name": "Pædagog",
-        "value": 2372
-      },
-      {
-        "name": "Lager- og logistikmedarbejder",
-        "value": 1669
-      },
-      {
-        "name": "Social- og sundhedsassistent",
-        "value": 1137
-      },
-      {
-        "name": "Sygeplejerske",
-        "value": 1132
-      },
-      {
-        "name": "Specialarbejder, jord og beton",
-        "value": 1059
-      },
-      {
-        "name": "Butiksassistent",
-        "value": 1035
-      },
-      {
-        "name": "Elektriker",
-        "value": 1000
+        "value": 2626
       },
       {
         "name": "Rengøringsassistent",
-        "value": 999
+        "value": 2285
+      },
+      {
+        "name": "Lager- og logistikmedarbejder",
+        "value": 1375
       },
       {
         "name": "Kok",
-        "value": 844
+        "value": 1212
       },
       {
-        "name": "Murer",
-        "value": 813
+        "name": "Social- og sundhedsassistent",
+        "value": 1163
+      },
+      {
+        "name": "Bygningsmaler",
+        "value": 1079
+      },
+      {
+        "name": "Specialarbejder, jord og beton",
+        "value": 1032
+      },
+      {
+        "name": "Elektriker",
+        "value": 939
+      },
+      {
+        "name": "Kontormedhjælper",
+        "value": 914
       },
       {
         "name": "Handicaphjælper",
-        "value": 786
+        "value": 848
       },
       {
-        "name": "Tømrer",
-        "value": 749
+        "name": "Socialpædagog",
+        "value": 798
+      },
+      {
+        "name": "Murer",
+        "value": 783
       },
       {
         "name": "Chauffør, fragt, distribution, blandet kørsel",
-        "value": 728
+        "value": 776
       },
       {
-        "name": "Anlægsgartner",
-        "value": 676
+        "name": "Sygeplejerske",
+        "value": 767
       }
     ],
     "attempts": [
@@ -9125,29 +9146,30 @@
       35461,
       55964,
       34662,
-      56061,
-      57928,
-      81604,
-      116716,
-      101587,
-      103190,
-      101802,
-      80717,
-      76283,
-      51744,
-      51579,
-      58513,
-      48452,
-      43534,
-      50125,
-      52449,
-      46156,
-      41653,
-      46350,
-      50721,
-      46717,
-      45961,
-      49615
+      56988,
+      58742,
+      82910,
+      118399,
+      102807,
+      104284,
+      102684,
+      81528,
+      77086,
+      52157,
+      51997,
+      59087,
+      48710,
+      43614,
+      50345,
+      53038,
+      46516,
+      41569,
+      46291,
+      50792,
+      47168,
+      46427,
+      50197,
+      55420
     ],
     "rate": [
       23,
@@ -9178,9 +9200,10 @@
       10.0,
       11.0,
       11.0,
-      10.0,
       11.0,
-      11.0
+      11.0,
+      11.0,
+      12.0
     ]
   }
 }
