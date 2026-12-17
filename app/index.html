@@ -209,14 +209,18 @@
     function goHome(){
       const url=new URL(location.href);
       url.hash='';
-      url.searchParams.delete('tema');
+      if(url.searchParams.has('tema')){
+        url.searchParams.delete('tema');
+        // Navigate once, without leaving an empty iframe entry in history.
+        location.assign(url.href);
+        return;
+      }
       history.pushState(null,'',url);
       renderRoute();
     }
     document.getElementById('backBtn').addEventListener('click',goHome);
     document.getElementById('homeBrand').addEventListener('click',goHome);
     window.addEventListener('hashchange',renderRoute);
-    window.addEventListener('popstate',renderRoute);
     frame.addEventListener('load',()=>loading.style.display='none');
 
     function updateOnline(){document.getElementById('offlineNote').style.display=navigator.onLine?'none':'block'}
