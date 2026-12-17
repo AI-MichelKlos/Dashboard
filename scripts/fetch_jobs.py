@@ -199,12 +199,36 @@ def occupations():
         assert len(areas['Hele landet'][i])>100
     return dict(latestPeriod=p[-1],periods=periods,names=jobnames,areas=areas)
 
+def update_plan(old):
+    """Run once daily, then check whether Jobindsats has published a new period."""
+    if (os.getenv('GITHUB_EVENT_NAME')!='schedule'
+        or old.get('checkedAt','')[:10]!=NOW[:10]
+        or old.get('updateStatus',{}).get('state')!='ok'):
+        return None
+    changed=set()
+    for table, keys in [('y25i14',('survey','regional')),('y25i07',('overview','occupations'))]:
+        try:
+            latest=metadata(table)[1][-1]
+        except Exception:
+            # Let the normal refresh record any persistent source failure.
+            changed.update(keys)
+            continue
+        if any(old.get('sourceStatus',{}).get(k,{}).get('latestPeriod')!=latest for k in keys):
+            changed.update(keys)
+        print('Periodekontrol',table,latest,flush=True)
+    return changed
+
 def main():
     old=read('status.json')
-    if os.getenv('GITHUB_EVENT_NAME')=='schedule' and old.get('checkedAt','')[:10]==NOW[:10] and old['updateStatus']['state']=='ok':
+    plan=update_plan(old)
+    if plan==set():
+        print('Ingen nye perioder siden dagens opdatering.')
         return
     statuses={}
     for label,table,fn in [('survey','y25i14',survey),('regional','y25i14',regional),('overview','y25i07',overview),('employment','RAS501',employment),('occupations','y25i07',occupations)]:
+        if plan is not None and label not in plan:
+            statuses[label]=old['sourceStatus'][label]
+            continue
         previous=read(label+'.json')
         info=statuses[label]=dict(dataset=table,checkedAt=NOW,source='Danmarks Statistik' if table=='RAS501' else 'Jobindsats.dk')
         try:
@@ -218,6 +242,11 @@ def main():
         except Exception as exc:
             print('::error::',label,repr(exc)[:450])
             info.update(state='stale' if previous else 'failed',latestPeriod=previous.get('latestPeriod'))
+    for key1,key2 in [('survey','regional'),('overview','occupations')]:
+        a,b=statuses[key1],statuses[key2]
+        if a.get('latestPeriod')!=b.get('latestPeriod') and a['state']==b['state']=='ok':
+            print('::error::Forskellige perioder for',key1,key2)
+            statuses[min((key1,key2),key=lambda k: statuses[k]['latestPeriod'])]['state']='stale'
     failed=[k for k,v in statuses.items() if v['state']!='ok']
     write('status.json',dict(checkedAt=NOW,sourceStatus=statuses,updateStatus=dict(state='partial' if failed else 'ok',failed=failed)))
 if __name__=='__main__': main()
