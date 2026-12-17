@@ -124,7 +124,7 @@
         <div class="card-kicker"><span>Jobopslag og rekruttering</span></div>
         <h2>Hvor er jobbene?</h2>
         <p>Se nye stillinger og pendling mellem kommuner. Sammenlign rekrutteringsudfordringer i de fem regioner.</p>
-        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="jobs" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/arbejdsmarked/jobs.html?v=20261217h" target="_blank" rel="noopener">Åbn separat ↗</a></div>
+        <div class="card-actions"><button class="primary open-dashboard" data-dashboard="jobs" type="button">Åbn dashboard</button><a class="secondary" href="https://ai-michelklos.github.io/arbejdsmarked/jobs.html?v=20261217i" target="_blank" rel="noopener">Åbn separat ↗</a></div>
       </article>
 
       <article class="card" style="--accent:#8C9C41">
@@ -186,23 +186,37 @@
     });
     const home=document.getElementById('home'),viewer=document.getElementById('viewer'),frame=document.getElementById('dashboardFrame'),loading=document.getElementById('frameLoading'),viewerTitle=document.getElementById('viewerTitle'),externalLink=document.getElementById('externalLink');
 
+    const jobThemes=new Set(['overblik','kort','stillinger','pendling','branche','rekruttering']);
     function renderRoute(){
-      const key=location.hash.replace('#','');
+      const param=new URLSearchParams(location.search).get('tema');
+      const theme=jobThemes.has(param)?param:'';
+      const key=location.hash.slice(1)||(theme?'jobs':'');
       const item=dashboards.get(key);
       if(!item){
         viewer.style.display='none';home.style.display='block';
         frame.removeAttribute('src');document.title='Analyse og dashboards';
         window.scrollTo({top:0,behavior:'instant'});return;
       }
-      home.style.display='none';viewer.style.display='block';loading.style.display='grid';
-      viewerTitle.textContent=item.title;externalLink.href=item.url;frame.title=item.title;
-      if(frame.src!==item.url)frame.src=item.url;
+      const url=item.url+(key==='jobs'&&theme?'#'+theme:'');
+      home.style.display='none';viewer.style.display='block';
+      viewerTitle.textContent=item.title;externalLink.href=url;frame.title=item.title;
+      if(frame.src!==url){
+        loading.style.display='grid';
+        frame.src=url;
+      }
       document.title=item.title+' · DAK Analyse';
     }
-    function goHome(){history.pushState(null,'',location.pathname+location.search);renderRoute()}
+    function goHome(){
+      const url=new URL(location.href);
+      url.hash='';
+      url.searchParams.delete('tema');
+      history.pushState(null,'',url);
+      renderRoute();
+    }
     document.getElementById('backBtn').addEventListener('click',goHome);
     document.getElementById('homeBrand').addEventListener('click',goHome);
     window.addEventListener('hashchange',renderRoute);
+    window.addEventListener('popstate',renderRoute);
     frame.addEventListener('load',()=>loading.style.display='none');
 
     function updateOnline(){document.getElementById('offlineNote').style.display=navigator.onLine?'none':'block'}
