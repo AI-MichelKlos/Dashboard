@@ -1,29 +1,14 @@
 """Fetch aggregate Jobindsats statistics for Hvor er jobbene?"""
 import json, re
 from fetch_senior_dashboard import get, normal, num, ROOT
-def discover():
-    catalog=get('tables?format=json')
-    def tables(x):
-        if isinstance(x,list):
-            for e in x: yield from tables(e)
-        if isinstance(x,dict):
-            row=normal(' '.join(str(v) for v in x.values() if isinstance(v,str)))
-            if 'jobmaal' in row or 'arbejdskraftreserve' in row:
-                yield from [v for v in x.values() if isinstance(v,str) and re.fullmatch(r'[a-zA-Z0-9_]+',v)]
-            for e in x.values(): yield from tables(e)
-    return list(dict.fromkeys(tables(catalog)))
-
-def inspect(t):
-    spec=get(f'table/{t}?format=json')
-    hs={h['hierarchy_id']:h for d in spec['dimensions'] for h in d['hierarchies']}
-    for k,h in hs.items():
-        print(k,[(level.get('level_id'),len(level['values']),level['values'][:1]) for level in h['levels']])
-    print(t,sorted(v['period_id'] for p in spec['periods'] if p['periodtype_id']=='M' for v in p['values'])[-3:])
-    sample=get(f'data/{t}?mgroup.*=*&period.M=latest:1&format=json')
-    print(sample['columns'],sample['rows'][:1])
+import urllib.request
+def fetch(t,params='',period='latest:1'):
+    return get(f'data/{t}?mgroup.*=*&period.M={period}&{params}&format=json')
 if __name__=='__main__':
-    ids=discover()
-    print('Målinger for jobmål',ids)
-    for t in ['y25i07','y25i14',*ids]:
-        try: inspect(t)
-        except Exception as exc: print(t,str(exc)[:180])
+    for t,params in [('y25i07','hierarchy._nykom=*&hierarchy._esco_uri=level:esco'),('y25i07','hierarchy._reko=*'),('y25i14','hierarchy._region=/'),('y25i13_esco','hierarchy._nykom=/&hierarchy._ygrpi13_esco=/1/&hierarchy._akassebl=*&hierarchy._esco_uri=level:esco')]:
+        try:
+            d=fetch(t,params)
+            print(t,len(d['rows']),d['columns'],d['rows'][:2],d['rows'][-1:])
+        except Exception as e: print(t,str(e)[:250])
+    d=json.load(urllib.request.urlopen('https://api.statbank.dk/v1/tableinfo/RAS501?lang=da'))
+    for v in d['variables']: print(v['id'],v['text'],v['values'][:2],v['values'][-1])
