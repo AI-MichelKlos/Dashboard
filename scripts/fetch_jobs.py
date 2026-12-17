@@ -1,14 +1,186 @@
-"""Fetch aggregate Jobindsats statistics for Hvor er jobbene?"""
-import json, re
+"""Public aggregates for Hvor er jobbene. No credentials in published files."""
+import csv, io, json, os, re, time, urllib.request, urllib.parse
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from fetch_senior_dashboard import get, normal, num, ROOT
-import urllib.request
-def fetch(t,params='',period='latest:1'):
-    return get(f'data/{t}?mgroup.*=*&period.M={period}&{params}&format=json')
-if __name__=='__main__':
-    for t,params in [('y25i07','hierarchy._nykom=/&hierarchy._esco_uri=level:esco'),('y25i07','hierarchy._reko=*'),('y25i14','hierarchy._region=/'),('y25i13_esco','hierarchy._nykom=/&hierarchy._ygrpi13_esco=/1/&hierarchy._akassebl=/&hierarchy._esco_uri=level:esco')]:
+
+OUT = ROOT / 'data/jobs'
+OUT.mkdir(exist_ok=True)
+NOW = datetime.now(ZoneInfo('Europe/Copenhagen')).isoformat(timespec='seconds')
+def write(file, data):
+    raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    (OUT/file).write_text(raw, encoding='utf8')
+    return len(raw)
+
+def read(file):
+    return json.loads((OUT/file).read_text(encoding='utf8')) if (OUT/file).exists() else {}
+
+def metadata(t):
+    spec = get(f'table/{t}?format=json')
+    hs = {h['hierarchy_id']:h for d in spec['dimensions'] for h in d['hierarchies']}
+    periods = sorted(v['period_id'] for p in spec['periods'] if p['periodtype_id']=='M' for v in p['values'])
+    return hs, periods
+
+def fetch(t,params,period='latest:1'):
+    payload = get(f'data/{t}?mgroup.*=*&period.M={period}&{params}&format=json')
+    cols, rows = payload['columns'], payload['rows']
+    assert rows and 'Periode' in cols, (t,cols)
+    print(t,period,len(rows),flush=True)
+    return [dict(zip(cols,row)) for row in rows]
+
+def col(row,*terms,exclude=()):
+    for term in terms:
+        for key in row:
+            if normal(term) in normal(key) and not any(normal(x) in normal(key) for x in exclude):
+                return key
+    raise ValueError(f'{terms} mangler i {list(row)}')
+
+def val(v):
+    if str(v).strip() in ('...','-','.', '..', '','None','*'): return None
+    n=num(v)
+    return int(n) if n is not None and n.is_integer() else n
+
+def name(s):
+    return re.sub(r'^\([0-9.]+\)\s*|\s*\([0-9.]+\)$','',s).strip()
+
+def key(s):
+    k=normal(s.removesuffix(' Kommune'))
+    return {'vesthimmerlands':'vesthimmerland','bronderslevdronninglund':'broenderslev','broenderslevdronninglund':'broenderslev','nordfyn':'nordfyns'}.get(k,k)
+
+def employment():
+    base='https://api.statbank.dk/v1/'
+    meta=json.load(urllib.request.urlopen(base+'tableinfo/RAS501?lang=da',timeout=40))
+    filters=[]
+    for v in meta['variables']:
+        values=v['values']
+        if v.get('time') or v['id'].lower()=='tid':
+            year=max(x['id'] for x in values)
+            code=year
+        elif 'arbejdssted' in v['text'].lower() or 'område' in v['text'].lower():
+            code='*'
+        else:
+            code=next((x['id'] for x in values if 'i alt' in x['text'].lower()),'*')
+        filters.append({'code':v['id'],'values':[code]})
+    body={'table':'RAS501','format':'CSV','lang':'da','variables':filters}
+    req=urllib.request.Request(base+'data',data=json.dumps(body).encode(),headers={'Content-Type':'application/json'})
+    raw=urllib.request.urlopen(req,timeout=60).read()
+    try: raw=raw.decode('utf-8-sig')
+    except UnicodeDecodeError: raw=raw.decode('cp1252')
+    rows=csv.reader(io.StringIO(raw),delimiter=';')
+    header=next(rows)
+    idx=next(i for i,v in enumerate(filters) if v['values']==['*'])
+    d={}
+    for r in rows:
+        if not r: continue
+        a=key(r[idx])
+        d[a]=d.get(a,0)+int(r[-1])
+    assert len(d)>=98 and 2500000 < d.get('helelandet',0) < 4000000,(header,list(d)[:5])
+    return dict(year=year,values=d,sourceUpdated=meta['updated'],filters=filters,latestPeriod=year)
+
+def survey():
+    t='y25i14'
+    _, periods=metadata(t)
+    latest=periods[-1]
+    rows=fetch(t,'hierarchy._region=/','latest:24')
+    series={}
+    for r in rows:
+        total=val(r['Rekrutteringsforsøg'])
+        empty=val(r['Antal ubesatte rekrutteringsforsøg'])
+        other=val(r['Antal rekrutteringsforsøg besat med manglende kvalifikationer'])
+        rate=val(r['Andel ubesatte rekrutteringsforsøg'])
+        if None in (total,empty,other,rate): continue
+        assert total>0 and 0<=empty+other<=total and abs(empty/total-rate)<0.006
+        series[r['Periode']]=dict(total=total,open=empty,other=other,rate=round(rate*100,2))
+    r=next(r for r in rows if r['Periode']==latest)
+    skills={k.split(',',1)[1].strip():val(v) for k,v in r.items() if k.startswith('Manglende kvalifikationer,')}
+    assert len(skills)==7 and all(x is not None for x in skills.values())
+    roles=fetch(t,'hierarchy._region=/&hierarchy._escostar_rs=level:esco',latest)
+    rc=col(roles[0],'stillingsbetegnelse')
+    top=[]
+    for row in roles:
+        n=val(row['Antal ubesatte rekrutteringsforsøg'])
+        share=val(row['Andel ubesatte rekrutteringsforsøg'])
+        if n is not None: top.append(dict(name=name(row[rc]),value=n,rate=round(100*share,2) if share is not None else None))
+    top.sort(key=lambda r:-r['value'])
+    assert len(top)>=15 and max(series)==latest
+    print('Rekruttering',latest,series[latest],top[:3])
+    return dict(latestPeriod=latest,series=series,skills=skills,top=top)
+
+def overview():
+    _,p=metadata('y25i07')
+    rows=fetch('y25i07','hierarchy._reko=*','latest:36')
+    areas={}
+    for row in rows:
+        area=row['Område']
+        if 'uoplyst' in area.lower(): continue
+        areas.setdefault(area,{})[row['Periode']]=val(row['Antal nyopslåede stillinger'])
+    assert len(areas)==104 and areas['Hele landet'][p[-1]]>0,len(areas)
+    assert all(p[-1] in d and p[-13] in d for d in areas.values())
+    return dict(latestPeriod=p[-1],periods=p[-36:],areas=areas)
+
+def goals():
+    t='y25i13_esco'
+    _,p=metadata(t)
+    _,v=metadata('y25i07')
+    month=max(set(p)&set(v))
+    base='hierarchy._nykom=/&hierarchy._ygrpi13_esco=/1/&hierarchy._akassebl=*'
+    totals=fetch(t,base,month)
+    rows=fetch(t,base+'&hierarchy._esco_uri=level:esco',month)
+    rc=col(rows[0],'stillingsbetegnelse')
+    measure='Arbejdskraftreserven: Alle ledige'
+    funds={r['A-kasse']:{'total':val(r[measure]),'roles':{}} for r in totals if val(r[measure])}
+    for r in rows:
+        f=funds.get(r['A-kasse'])
+        n=val(r[measure])
+        if f and n: f['roles'][r[rc]]=n
+    funds={k:v for k,v in funds.items() if v['roles']}
+    assert 'I alt' in funds and len(funds)>15,list(funds)
+    return dict(latestPeriod=month,funds=funds)
+
+def occupations():
+    t='y25i07'
+    hs,p=metadata(t)
+    periods=p[-13:]
+    jobnames=[v['value_name'] for l in hs['_esco_uri']['levels'] if l['level_id']=='esco' for v in l['values']]
+    ids={n:i for i,n in enumerate(jobnames)}
+    areas={}
+    for hierarchy in ('_region','_nykom'):
+        geo=[x for l in hs[hierarchy]['levels'] for x in l['values'] if 'uoplyst' not in x['value_name'].lower() and (hierarchy=='_region' or x['value_id']!='/')]
+        for i in range(0,len(geo),7):
+            chunk=geo[i:i+7]
+            query=','.join(g['value_id'] for g in chunk)
+            rows=fetch(t,f'hierarchy.{hierarchy}={query}&hierarchy._esco_uri=level:esco','latest:13')
+            rc=col(rows[0],'stillingsbetegnelse')
+            for g in chunk: areas[g['value_name']]=[{} for _ in periods]
+            for r in rows:
+                n=val(r['Antal nyopslåede stillinger'])
+                if n is not None:
+                    areas[r['Område']][periods.index(r['Periode'])][ids[r[rc]]]=n
+            time.sleep(1)
+    assert len(areas)==104 and len(areas['Hele landet'][-1])>100,len(areas)
+    for i,month in enumerate(periods):
+        assert len(areas['Hele landet'][i])>100
+    return dict(latestPeriod=p[-1],periods=periods,names=jobnames,areas=areas)
+
+def main():
+    old=read('status.json')
+    if os.getenv('GITHUB_EVENT_NAME')=='schedule' and old.get('checkedAt','')[:10]==NOW[:10] and old['updateStatus']['state']=='ok':
+        return
+    statuses={}
+    for label,table,fn in [('survey','y25i14',survey),('overview','y25i07',overview),('employment','RAS501',employment),('goals','y25i13_esco',goals),('occupations','y25i07',occupations)]:
+        previous=read(label+'.json')
+        info=statuses[label]=dict(dataset=table,checkedAt=NOW,source='Danmarks Statistik' if table=='RAS501' else 'Jobindsats.dk')
         try:
-            d=fetch(t,params)
-            print(t,len(d['rows']),d['columns'],d['rows'][:2],d['rows'][-1:])
-        except Exception as e: print(t,str(e)[:250])
-    d=json.load(urllib.request.urlopen('https://api.statbank.dk/v1/tableinfo/RAS501?lang=da'))
-    for v in d['variables']: print(v['id'],v['text'],v['values'][:2],v['values'][-1])
+            result=fn()
+            assert result['latestPeriod']>=previous.get('latestPeriod','')
+            if label=='employment' and statuses['overview']['state']=='ok':
+                assert all(key(a) in result['values'] for a in read('overview.json')['areas'])
+            size=write(label+'.json',result)
+            print(label,result['latestPeriod'],size)
+            info.update(state='ok',latestPeriod=result['latestPeriod'])
+        except Exception as exc:
+            print('::error::',label,repr(exc)[:450])
+            info.update(state='stale' if previous else 'failed',latestPeriod=previous.get('latestPeriod'))
+    failed=[k for k,v in statuses.items() if v['state']!='ok']
+    write('status.json',dict(checkedAt=NOW,sourceStatus=statuses,updateStatus=dict(state='partial' if failed else 'ok',failed=failed)))
+if __name__=='__main__': main()
