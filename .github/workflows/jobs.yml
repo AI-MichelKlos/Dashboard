@@ -33,7 +33,7 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "Dashboard automation"
           git config user.email "dashboard-automation@users.noreply.github.com"
-          git commit -m "Opdater jobkort, jobmål og rekruttering"
+          git commit -m "Opdater jobkort og rekruttering efter region"
           git pull --rebase
           git push
       - name: Kontroller alle kilder
@@ -43,6 +43,9 @@ jobs:
           base=pathlib.Path('data/jobs')
           meta=json.loads((base/'status.json').read_text())
           assert meta['updateStatus']['state']=='ok',meta
+          regional=json.loads((base/'regional.json').read_text())
+          assert regional['latestPeriod']==meta['sourceStatus']['survey']['latestPeriod']
+          assert len(regional['rows'])==24 and len(regional['regions'])==6
           for name,info in meta['sourceStatus'].items():
               data=json.loads((base/(name+'.json')).read_text())
               assert data['latestPeriod']==info['latestPeriod'] and info['state']=='ok'

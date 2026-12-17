@@ -138,7 +138,7 @@ def regional():
         idx=regions.index(region)
         assert counts[idx] is None,(role,region)
         counts[idx]=round(raw*100,2)
-    if not any(row[0]!=None for row in cells.values()):
+    if not any(row[0] is not None for row in cells.values()):
         raise ValueError('Landstal mangler for regionale stillinger')
     available=[k for k,v in cells.items() if any(x is not None for x in v[1:])]
     print('regional available',len(available),sorted(available)[:35])
@@ -174,25 +174,6 @@ def overview():
     assert all(p[-1] in d and p[-13] in d for d in areas.values())
     return dict(latestPeriod=p[-1],periods=p[-36:],areas=areas)
 
-def goals():
-    t='y25i13_esco'
-    _,p=metadata(t)
-    _,v=metadata('y25i07')
-    month=max(set(p)&set(v))
-    base='hierarchy._nykom=/&hierarchy._ygrpi13_esco=/1/&hierarchy._akassebl=*'
-    totals=fetch(t,base,month)
-    rows=fetch(t,base+'&hierarchy._esco_uri=level:esco',month)
-    rc=col(rows[0],'stillingsbetegnelse')
-    measure='Arbejdskraftreserven: Alle ledige'
-    funds={r['A-kasse']:{'total':val(r[measure]),'roles':{}} for r in totals if val(r[measure])}
-    for r in rows:
-        f=funds.get(r['A-kasse'])
-        n=val(r[measure])
-        if f and n: f['roles'][r[rc]]=n
-    funds={k:v for k,v in funds.items() if v['roles']}
-    assert 'I alt' in funds and len(funds)>15,list(funds)
-    return dict(latestPeriod=month,funds=funds)
-
 def occupations():
     t='y25i07'
     hs,p=metadata(t)
@@ -223,7 +204,7 @@ def main():
     if os.getenv('GITHUB_EVENT_NAME')=='schedule' and old.get('checkedAt','')[:10]==NOW[:10] and old['updateStatus']['state']=='ok':
         return
     statuses={}
-    for label,table,fn in [('survey','y25i14',survey),('regional','y25i14',regional),('overview','y25i07',overview),('employment','RAS501',employment),('goals','y25i13_esco',goals),('occupations','y25i07',occupations)]:
+    for label,table,fn in [('survey','y25i14',survey),('regional','y25i14',regional),('overview','y25i07',overview),('employment','RAS501',employment),('occupations','y25i07',occupations)]:
         previous=read(label+'.json')
         info=statuses[label]=dict(dataset=table,checkedAt=NOW,source='Danmarks Statistik' if table=='RAS501' else 'Jobindsats.dk')
         try:
