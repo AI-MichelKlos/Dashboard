@@ -1,5 +1,5 @@
 """Public aggregates for Hvor er jobbene. No credentials in published files."""
-import csv, io, json, os, re, time, urllib.request, urllib.parse
+import csv, io, json, os, re, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from fetch_senior_dashboard import get, normal, num, ROOT
@@ -48,6 +48,16 @@ def key(s):
     return {'vesthimmerlands':'vesthimmerland','bronderslevdronninglund':'broenderslev','broenderslevdronninglund':'broenderslev','nordfyn':'nordfyns'}.get(k,k)
 
 def employment():
+    # A dropped Statbank connection should not interrupt the daily map refresh.
+    for attempt in range(3):
+        try:
+            return fetch_employment()
+        except (ConnectionError, TimeoutError, urllib.error.URLError) as exc:
+            if attempt==2 or (isinstance(exc, urllib.error.HTTPError) and exc.code<500 and exc.code!=429):
+                raise
+            time.sleep(5*(attempt+1))
+
+def fetch_employment():
     base='https://api.statbank.dk/v1/'
     meta=json.load(urllib.request.urlopen(base+'tableinfo/RAS501?lang=da',timeout=40))
     filters=[]
@@ -243,6 +253,15 @@ def occupations():
 
 def update_plan(old):
     """Run once daily, then check whether Jobindsats has published a new period."""
+    # When the only missing source is RAS501, a retry need not download the
+    # large Jobindsats extracts again. Manual refreshes still fetch all data.
+    previous=old.get('sourceStatus',{})
+    if (os.getenv('GITHUB_EVENT_NAME')=='push'
+        and old.get('checkedAt','')[:10]==NOW[:10]
+        and old.get('updateStatus',{}).get('failed')==['employment']
+        and all(previous.get(k,{}).get('state')=='ok'
+                for k in ('survey','regional','regionTotals','overview','occupations'))):
+        return {'employment'}
     if (os.getenv('GITHUB_EVENT_NAME')!='schedule'
         or old.get('checkedAt','')[:10]!=NOW[:10]
         or old.get('updateStatus',{}).get('state')!='ok'):
