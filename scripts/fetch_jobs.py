@@ -5,7 +5,7 @@ import urllib.request
 def fetch(t,params='',period='latest:1'):
     return get(f'data/{t}?mgroup.*=*&period.M={period}&{params}&format=json')
 if __name__=='__main__':
-    for t,params in [('y25i07','hierarchy._nykom=*&hierarchy._esco_uri=level:esco'),('y25i07','hierarchy._reko=*'),('y25i14','hierarchy._region=/'),('y25i13_esco','hierarchy._nykom=/&hierarchy._ygrpi13_esco=/1/&hierarchy._akassebl=*&hierarchy._esco_uri=level:esco')]:
+    for t,params in [('y25i07','hierarchy._nykom=/&hierarchy._esco_uri=level:esco'),('y25i07','hierarchy._reko=*'),('y25i14','hierarchy._region=/'),('y25i13_esco','hierarchy._nykom=/&hierarchy._ygrpi13_esco=/1/&hierarchy._akassebl=/&hierarchy._esco_uri=level:esco')]:
         try:
             d=fetch(t,params)
             print(t,len(d['rows']),d['columns'],d['rows'][:2],d['rows'][-1:])
